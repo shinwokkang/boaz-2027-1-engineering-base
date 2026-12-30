@@ -1,0 +1,58 @@
+# 그 주에 필요한 것만 켜기. 한꺼번에 켜면 노트북이 느려짐
+#
+#   1~3주차  docker compose up -d db
+#   4주차    docker compose --profile week04 up -d spark
+#   5주차    docker compose --profile week05 up -d airflow
+#   6주차    docker compose --profile week06 up -d kafka
+#
+# 끄기       docker compose --profile "*" stop
+# 지우기     docker compose --profile "*" down     (DB 데이터는 남음)
+
+services:
+  db:
+    image: postgres:17
+    env_file: .env
+    ports:
+      - "5432:5432"
+    volumes:
+      # 이 줄이 없으면 컨테이너를 지울 때 데이터도 사라짐
+      - dbdata:/var/lib/postgresql/data
+      # 받아둔 CSV를 컨테이너 안에서 /data로 읽음
+      - ./data:/data:ro
+
+  spark:
+    image: apache/spark:4.0.1-python3
+    profiles: [week04]
+    # 켜둔 채로 두고 docker compose exec로 들어가서 씀
+    command: ["sleep", "infinity"]
+    working_dir: /work
+    ports:
+      # Spark UI. 프로그램이 돌고 있을 때만 열림
+      - "4040:4040"
+    volumes:
+      - .:/work
+
+  airflow:
+    image: apache/airflow:3.1.0
+    profiles: [week05]
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # 실습용이라 로그인 없이 들어가게 함. 노트북 밖에서 쓸 때는 지우기
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    ports:
+      # 로그인이 없어서 내 노트북에서만 열리게 막아둠
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./week05/practice:/opt/airflow/dags
+      - ./scripts:/opt/airflow/scripts:ro
+      - ./data:/opt/airflow/data
+
+  kafka:
+    image: apache/kafka:4.3.2
+    profiles: [week06]
+    ports:
+      - "9092:9092"
+
+volumes:
+  dbdata:
