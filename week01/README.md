@@ -26,6 +26,8 @@ docker compose up -d db
 python scripts/wiki_pageviews.py --start 2026-12-25
 ```
 
+수업에서는 카페에 올라온 `week01_02_ko_views_1day.zip`을 쓰기. 압축을 풀어서 나온 `ko_views` 폴더를 `data/` 안에 넣으면 됨. 모두 같은 와이파이에서 한꺼번에 받으면 막힘.
+
 과제용 (Hacker News)
 
 ```bash

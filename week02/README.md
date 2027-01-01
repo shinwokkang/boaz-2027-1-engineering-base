@@ -32,7 +32,7 @@ python scripts/wiki_pageviews.py --start 2026-12-25 --hours 24
 python scripts/hn_archive.py --month 2026-07 --csv
 ```
 
-하루치를 받는 데 5분쯤 걸림. 수업 전에 받아오기.
+실습용은 1주차에 나눠준 `week01_02_ko_views_1day.zip`과 같은 파일임. 1주차에 넣어뒀으면 다시 안 받아도 됨. 직접 받으면 5분쯤 걸림.
 
 ## DB에 넣는 방법
 
