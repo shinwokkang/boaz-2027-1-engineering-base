@@ -1,2 +1,4 @@
 requests>=2.32
 pyarrow>=18.0
+# 6주차에서 씀
+kafka-python>=2.2

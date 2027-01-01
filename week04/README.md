@@ -1,7 +1,7 @@
 # 4주차 Hadoop 개념, Spark (2/3)
 
 - **지난주에 남은 문제**: 본문까지 모으니 양이 확 늘어남. 조회수만 해도 하루치가 압축된 상태로 1GB쯤 됨.
-- **이번 주 목표**: 한국어 문서 한 달치 조회수를 Spark로 집계하고, 프로젝트 1 시작하기.
+- **이번 주 목표**: 한국어 문서 일주일치 조회수를 Spark로 집계하고, 프로젝트 1 시작하기.
 - **끝나고 남는 문제**: 매일 직접 돌려야 해서, 하루 까먹으면 그날 결과가 비어버림.
 
 ## 필수 개념 3개
@@ -23,7 +23,7 @@ docker compose --profile week04 up -d spark
 실습용 (위키백과)
 
 ```bash
-python scripts/wiki_pageviews.py --start 2026-12-01 --hours 24 --format parquet
+python scripts/wiki_pageviews.py --start 2026-12-25 --hours 24 --format parquet
 ```
 
 과제용 (Hacker News)
@@ -46,11 +46,18 @@ docker compose --profile week04 exec spark /opt/spark/bin/spark-submit week04/pr
 
 돌고 있는 동안 <http://localhost:4040>에서 Spark UI를 볼 수 있음.
 
-위 명령은 하루치만 받음. 한 달치는 파일이 700개가 넘어서 오래 걸리니 세션 대표가 미리 받아서 나눠줌.
+실습에는 **일주일치**(2026-12-21 ~ 12-27, 파일 168개)를 씀. 직접 받으면 30분쯤 걸려서 세션 대표가 나눠줌. 압축을 풀어서 `data/ko_views/`에 넣기. 위 명령은 하루치만 받을 때 쓰는 것.
+
+`data/`에서 읽을 때 경로는 `data/ko_views/*.parquet`처럼 적음. CSV와 섞여 있으니 `*.parquet`를 꼭 붙이기.
+
+## 알아둘 것
+
+- Hacker News에는 깨진 주소가 섞여 있어서 `parse_url`을 쓰면 프로그램이 멈춤. `try_parse_url`이나 정규식(`regexp_extract`)을 쓰기
+- 글만 보려면 `type = 1`, 지워진 것을 빼려면 `dead = 0`과 `deleted = 0`
 
 ## 예시
 
-- 실습: 한국어 한 달 조회수를 문서별로 합치기
+- 실습: 한국어 일주일치 조회수를 문서별로 합치기
 - 과제: Hacker News 글 3개월치로 같은 집계 해보기
 
 예시는 바꿔도 됨. 데이터셋은 바꾸지 않기.

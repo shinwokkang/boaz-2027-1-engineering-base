@@ -39,7 +39,13 @@ docker compose --profile week06 exec kafka /opt/kafka/bin/kafka-topics.sh --boot
 docker compose --profile week06 exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
 ```
 
-파이썬에서는 `localhost:9092`로 연결함.
+파이썬에서는 `kafka-python`으로 `localhost:9092`에 연결함. `requirements.txt`에 들어 있음.
+
+어디까지 읽었는지 보기
+
+```bash
+docker compose --profile week06 exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group 그룹이름
+```
 
 ## 알아둘 것
 

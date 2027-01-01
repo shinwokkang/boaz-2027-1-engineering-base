@@ -23,7 +23,7 @@ docker compose up -d db
 실습용 (위키백과)
 
 ```bash
-python scripts/wiki_pageviews.py --start 2026-12-01
+python scripts/wiki_pageviews.py --start 2026-12-25
 ```
 
 과제용 (Hacker News)
@@ -38,7 +38,7 @@ python scripts/hn_archive.py --month 2026-07 --csv 1000
 
 ```bash
 docker compose exec db psql -U postgres -c "CREATE TABLE raw_views (ended_at timestamptz, title text, views int)"
-docker compose exec db psql -U postgres -c "\copy raw_views FROM '/data/ko_views/ko_views_20261201_00.csv' CSV HEADER"
+docker compose exec db psql -U postgres -c "\copy raw_views FROM '/data/ko_views/ko_views_20261225_00.csv' CSV HEADER"
 docker compose exec db psql -U postgres -c "SELECT count(*) FROM raw_views"
 ```
 

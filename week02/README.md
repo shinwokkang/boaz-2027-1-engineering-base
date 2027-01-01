@@ -23,17 +23,33 @@ docker compose up -d db
 실습용 (위키백과)
 
 ```bash
-python scripts/wiki_pageviews.py --start 2026-12-01 --hours 24
+python scripts/wiki_pageviews.py --start 2026-12-25 --hours 24
 ```
 
 과제용 (Hacker News)
 
 ```bash
-python scripts/hn_archive.py --month 2026-07
+python scripts/hn_archive.py --month 2026-07 --csv
 ```
+
+하루치를 받는 데 5분쯤 걸림. 수업 전에 받아오기.
+
+## DB에 넣는 방법
+
+받은 CSV 24개를 한 번에 넣음. 첫 줄(열 이름)은 빼고 넣는 명령임.
+
+```bash
+docker compose exec db psql -U postgres -c "CREATE TABLE IF NOT EXISTS raw_views (ended_at timestamptz, title text, views int)"
+docker compose exec db psql -U postgres -c "TRUNCATE raw_views"
+docker compose exec db psql -U postgres -c "\copy raw_views FROM PROGRAM 'tail -q -n +2 /data/ko_views/ko_views_20261225_*.csv' CSV"
+```
+
+66만 줄쯤 들어감.
 
 ## 알아둘 것
 
+- 데이터를 많이 넣은 다음에는 `ANALYZE;`를 한 번 실행하기. 안 하면 같은 질의가 수십 배 느려질 수 있음. 직접 재봤을 때 40초와 0.7초
+- 문서 표와 조회수 표로 나누는 데 30초쯤 걸림
 - `ended_at`은 UTC이고 집계가 **끝난** 시각임. 한국 시간으로 보려면 9시간을 더하기
 - `위키백과:대문`이나 `특수:검색`처럼 글이 아닌 것도 섞여 있음
 

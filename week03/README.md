@@ -32,8 +32,17 @@ python scripts/wiki_pages.py --titles "서울특별시|축구"
 python scripts/hn_api.py --list topstories --count 30 --comments 5
 ```
 
+받을 제목을 2주차 DB에서 뽑으려면 결과를 파일로 저장한 다음 꺼내오기. `-At`을 붙이면 제목만 나옴.
+
+```bash
+docker compose exec db psql -U postgres -At -o /tmp/titles.txt -c "여기에 SQL"
+docker compose cp db:/tmp/titles.txt data/titles.txt
+python scripts/wiki_pages.py --file data/titles.txt
+```
+
 ## 알아둘 것
 
+- 없는 주소를 부르면 위키백과는 404, Hacker News는 401이 나옴. 상태 코드는 서버가 정하는 것이라 다를 수 있음
 - `.env`의 `WIKI_USER_AGENT`에 본인 이름과 메일을 꼭 적기. 이름표가 없으면 1분에 10번까지만 되고, 같은 와이파이를 쓰는 사람끼리 나눠 씀
 - 한도는 바뀔 수 있으니 수업 전에 [공식 문서](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits) 확인하기
 - `scripts/wiki_pages.py`는 완성된 코드임. 수업에서는 YB가 직접 만들어보게 하고, 이 파일은 예비 응답을 받아둘 때 쓰기

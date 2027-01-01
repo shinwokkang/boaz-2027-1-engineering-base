@@ -23,7 +23,7 @@ docker compose --profile week05 up -d airflow
 실습용 (위키백과)
 
 ```bash
-python scripts/wiki_pageviews.py --start 2026-12-01 --hours 24
+python scripts/wiki_pageviews.py --start 2026-12-25 --hours 2 --format parquet
 ```
 
 과제용 (Hacker News)
@@ -38,14 +38,26 @@ python scripts/hn_api.py --list newstories --count 100
 
 `week05/practice`에 넣은 파이썬 파일이 DAG로 올라옴. 화면에 나타나기까지 몇 분 걸릴 수 있음.
 
-## 발표자가 정할 것
+## 집계는 파이썬으로
 
-**이 컨테이너에는 Spark가 없음.** 4주차 집계 코드를 그대로는 못 돌림. 둘 중 하나로 정하기.
+이 컨테이너에는 Spark가 없음. 하루치는 양이 적어서 4주차 집계를 파이썬(pandas)으로 짧게 다시 씀. 이번 주는 Airflow에만 집중하기.
 
-- 집계를 파이썬이나 SQL로 짧게 다시 쓰기
-- Spark가 들어간 이미지를 따로 만들기 (준비가 더 필요함)
+컨테이너 안에 이미 있는 것: `requests`, `pandas`, `pyarrow`. 받는 코드는 `/opt/airflow/scripts`, 데이터는 `/opt/airflow/data`에 있음.
 
-Docker 메모리는 4GB 이상으로 잡아두기.
+## 알아둘 것
+
+- 1시간치 받는 데 10초쯤 걸림. 수업에서는 하루에 1~2시간치만 받게 하기
+- 조회수 파일은 몇 시간 늦게 올라옴. 실습은 지난 날짜로 하기
+- 화면에서 직접 실행할 때 날짜(Logical date)를 비워두면 코드의 `ds`가 비어서 실패함. 날짜를 꼭 넣기
+- 실패하면 기본으로 5분 뒤에 다시 해봄. 수업에서 재시도를 보여주려면 `retry_delay`를 10초로 줄이기
+- 빠진 날짜 채우기(백필)
+
+  ```bash
+  docker compose --profile week05 exec airflow airflow backfill create --dag-id 이름 --from-date 2026-12-22 --to-date 2026-12-23
+  ```
+
+- 윈도우(WSL)나 리눅스에서 `Permission denied`가 나오면 `.env`의 `AIRFLOW_UID`를 채우고 다시 켜기
+- Docker 메모리는 4GB 이상으로 잡아두기
 
 ## 예시
 

@@ -2,9 +2,10 @@
 
     한 달치 받기            python scripts/hn_archive.py --month 2026-07
     글 1,000건만 CSV로      python scripts/hn_archive.py --month 2026-07 --csv 1000
+    글 전부 CSV로           python scripts/hn_archive.py --month 2026-07 --csv
 
-한 달 파일은 100~160MB쯤. 2026년 8월은 23일까지만 있고 그 뒤는 없음.
-그 뒤의 글이 필요하면 hn_api.py 쓰기.
+한 달 파일은 85~100MB쯤이고 줄 수는 40만쯤. 그중 글은 3만 건쯤이고 나머지는 거의 댓글.
+최근 달은 아직 없을 수 있음. 그때는 404라고 나옴.
 """
 import argparse
 import csv
@@ -56,12 +57,13 @@ def stories(path):
 def main():
     p = argparse.ArgumentParser(description="Hacker News 한 달치 받기")
     p.add_argument("--month", required=True, help="2026-07처럼 적기")
-    p.add_argument("--csv", type=int, metavar="N", help="글 N건을 CSV로도 저장")
+    p.add_argument("--csv", type=int, nargs="?", const=0, metavar="N",
+                   help="글만 CSV로도 저장. N을 적으면 N건만")
     args = p.parse_args()
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", args.month):
         p.error("--month는 2026-07처럼 적기")
-    if args.csv is not None and args.csv < 1:
-        p.error("--csv는 1 이상이어야 함")
+    if args.csv is not None and args.csv < 0:
+        p.error("--csv 뒤의 숫자는 1 이상이어야 함")
 
     out = DATA / "hn"
     out.mkdir(parents=True, exist_ok=True)
@@ -72,8 +74,10 @@ def main():
         download(args.month, path)
     print(f"{pq.ParquetFile(path).metadata.num_rows:,}줄: {path}")
 
-    if args.csv:
-        csv_path = out / f"stories_{args.month}_{args.csv}.csv"
+    if args.csv is not None:
+        # 0은 전부
+        name = f"stories_{args.month}_{args.csv}.csv" if args.csv else f"stories_{args.month}.csv"
+        csv_path = out / name
         n = 0
         with open(csv_path, "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f)

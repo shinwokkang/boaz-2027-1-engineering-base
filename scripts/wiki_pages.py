@@ -49,7 +49,7 @@ def main():
     if args.titles:
         raw = args.titles.split("|")
     else:
-        raw = args.file.read_text(encoding="utf-8").splitlines()
+        raw = args.file.read_text(encoding="utf-8-sig").splitlines()
     # 빈 줄과 겹치는 제목은 빼고 순서는 지킴
     titles = list(dict.fromkeys(t.strip() for t in raw if t.strip()))
     if not titles:

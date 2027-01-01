@@ -9,6 +9,9 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
+# 연결을 한 번 열어두고 계속 씀. 여러 번 부를 때 빨라짐
+session = requests.Session()
+
 # 잠깐 기다렸다가 다시 해볼 만한 응답
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
@@ -43,7 +46,7 @@ def get(url, params=None, headers=None, stream=False, tries=5):
     for n in range(1, tries + 1):
         wait = 2 ** (n - 1)
         try:
-            r = requests.get(
+            r = session.get(
                 url, params=params, headers=headers, stream=stream, timeout=(10, 60)
             )
         except (requests.ConnectionError, requests.Timeout) as e:

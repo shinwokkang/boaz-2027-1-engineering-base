@@ -23,6 +23,8 @@ services:
   spark:
     image: apache/spark:4.0.1-python3
     profiles: [week04]
+    # 윈도우(WSL)와 리눅스에서도 결과를 data/에 저장할 수 있게 함
+    user: root
     # 켜둔 채로 두고 docker compose exec로 들어가서 씀
     command: ["sleep", "infinity"]
     working_dir: /work
@@ -36,7 +38,10 @@ services:
     image: apache/airflow:3.1.0
     profiles: [week05]
     command: standalone
+    user: "${AIRFLOW_UID:-50000}:0"
     environment:
+      # 컨테이너 안에서도 위키백과에 이름표를 보낼 수 있게 넘겨줌
+      WIKI_USER_AGENT: ${WIKI_USER_AGENT:-}
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       # 실습용이라 로그인 없이 들어가게 함. 노트북 밖에서 쓸 때는 지우기
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
